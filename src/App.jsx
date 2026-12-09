@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import logoImage from "../images/Groceries/logo/logo.jpg";
 import {
   GROCERY_CATEGORIES as CATEGORIES,
   GROCERY_PRODUCTS as PRODUCTS,
@@ -371,16 +372,18 @@ function Header({ totalItems, onCartClick, search, onSearchChange, customerName,
       <div className="header-inner">
         <div className="header-top">
           <a className="brand" href="#" aria-label="GotNic home">
-            <span className="brand-mark">g</span>
-            <span className="brand-name">Got<span>Nic</span><small>GOOD THINGS, CLOSE BY</small></span>
+            <img className="brand-logo" src={logoImage} alt="GotNic — Good Things, Close By" />
           </a>
           <div className="location-block">
             <span className="location-icon">⌖</span>
             <span>
-              <small>{customerName.trim() ? `WELCOME, ${customerName.trim()}` : "DELIVERING TO"}</small>
-              <strong title={customerAddress || "Your neighbourhood"}>
-                {customerAddress || "Your neighbourhood"}
+              <small>{customerName.trim() ? "WELCOME BACK" : "DELIVERING TO"}</small>
+              <strong className={customerName.trim() ? "customer-name" : ""} title={customerName || customerAddress || "Your neighbourhood"}>
+                {customerName.trim() || customerAddress || "Your neighbourhood"}
               </strong>
+              {customerName.trim() && customerAddress && (
+                <small className="location-address" title={customerAddress}>⌖ {customerAddress}</small>
+              )}
             </span>
             <span className="location-chevron">⌄</span>
           </div>
