@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import logoImage from "../images/Groceries/logo/logo.jpg";
+import logoImage from "../images/Groceries/logo/log.jpg";
 import {
   GROCERY_CATEGORIES as CATEGORIES,
   GROCERY_PRODUCTS as PRODUCTS,
@@ -372,7 +372,8 @@ function Header({ totalItems, onCartClick, search, onSearchChange, customerName,
       <div className="header-inner">
         <div className="header-top">
           <a className="brand" href="#" aria-label="GotNic home">
-            <img className="brand-logo" src={logoImage} alt="GotNic — Good Things, Close By" />
+            <img className="brand-logo" src={logoImage} alt="" />
+            <span className="brand-name">Got<span>Nic</span><small>GOOD THINGS, CLOSE BY</small></span>
           </a>
           <div className="location-block">
             <span className="location-icon">⌖</span>
