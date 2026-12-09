@@ -6,6 +6,8 @@ import {
 
 const WHATSAPP_NUMBER = "919180352210"; // India country code + number
 const CUSTOMER_PHONE_STORAGE_KEY = "gotnic-customer-phone";
+const CUSTOMER_NAME_STORAGE_KEY = "gotnic-customer-name";
+const CUSTOMER_ADDRESS_STORAGE_KEY = "gotnic-customer-address";
 const FREE_DELIVERY_THRESHOLD = 300;
 const DELIVERY_FEE = 25;
 const SHOP_ADDRESS = "Local delivery available in your neighbourhood";
@@ -25,6 +27,12 @@ export default function App() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
   const isSearching = search.trim() !== "";
+  const [customerName, setCustomerName] = useState(
+    () => localStorage.getItem(CUSTOMER_NAME_STORAGE_KEY) || "",
+  );
+  const [customerAddress, setCustomerAddress] = useState(
+    () => localStorage.getItem(CUSTOMER_ADDRESS_STORAGE_KEY) || "",
+  );
   const [cart, setCart] = useState({}); // id -> qty
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -113,6 +121,16 @@ export default function App() {
     showToast(`${product.name} added to cart`);
   }
 
+  function updateCustomerName(name) {
+    setCustomerName(name);
+    localStorage.setItem(CUSTOMER_NAME_STORAGE_KEY, name);
+  }
+
+  function updateCustomerAddress(address) {
+    setCustomerAddress(address);
+    localStorage.setItem(CUSTOMER_ADDRESS_STORAGE_KEY, address);
+  }
+
   return (
     <div>
       <Header
@@ -120,6 +138,8 @@ export default function App() {
         onCartClick={() => setDrawerOpen(true)}
         search={search}
         onSearchChange={setSearch}
+        customerName={customerName}
+        customerAddress={customerAddress}
       />
 
       <main className="storefront">
@@ -306,6 +326,10 @@ export default function App() {
           subtotal={subtotal}
           deliveryFee={deliveryFee}
           grandTotal={grandTotal}
+          customerName={customerName}
+          customerAddress={customerAddress}
+          onCustomerNameChange={updateCustomerName}
+          onCustomerAddressChange={updateCustomerAddress}
           onBack={() => setCheckoutOpen(false)}
           onClose={() => {
             setCheckoutOpen(false);
@@ -341,7 +365,7 @@ function categoryClass(category) {
   return category.toLowerCase().replace(/[^a-z]+/g, "-").replace(/-$/, "");
 }
 
-function Header({ totalItems, onCartClick, search, onSearchChange }) {
+function Header({ totalItems, onCartClick, search, onSearchChange, customerName, customerAddress }) {
   return (
     <header className="header">
       <div className="header-inner">
@@ -352,7 +376,12 @@ function Header({ totalItems, onCartClick, search, onSearchChange }) {
           </a>
           <div className="location-block">
             <span className="location-icon">⌖</span>
-            <span><small>DELIVERING TO</small><strong>Your neighbourhood</strong></span>
+            <span>
+              <small>{customerName.trim() ? `WELCOME, ${customerName.trim()}` : "DELIVERING TO"}</small>
+              <strong title={customerAddress || "Your neighbourhood"}>
+                {customerAddress || "Your neighbourhood"}
+              </strong>
+            </span>
             <span className="location-chevron">⌄</span>
           </div>
           <button className="cart-btn" onClick={onCartClick} aria-label={`Open cart, ${totalItems} items`}>
@@ -493,18 +522,16 @@ function CheckoutDrawer({
   subtotal,
   deliveryFee,
   grandTotal,
+  customerName: name,
+  customerAddress: address,
+  onCustomerNameChange: setName,
+  onCustomerAddressChange: setAddress,
   onBack,
   onClose,
   onOrderPlaced,
 }) {
-  const [name, setName] = useState(
-    () => localStorage.getItem("gotnic-customer-name") || "",
-  );
   const [phone, setPhone] = useState(
     () => localStorage.getItem(CUSTOMER_PHONE_STORAGE_KEY) || "",
-  );
-  const [address, setAddress] = useState(
-    () => localStorage.getItem("gotnic-customer-address") || "",
   );
   const [errors, setErrors] = useState({});
   const [placed, setPlaced] = useState(false);
@@ -599,10 +626,7 @@ function CheckoutDrawer({
             <input
               type="text"
               value={name}
-              onChange={(e) => {
-                setName(e.target.value);
-                localStorage.setItem("gotnic-customer-name", e.target.value);
-              }}
+              onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Priya Sharma"
             />
             {errors.name && <div className="error-text">{errors.name}</div>}
@@ -628,10 +652,7 @@ function CheckoutDrawer({
             <label>Delivery Address</label>
             <textarea
               value={address}
-              onChange={(e) => {
-                setAddress(e.target.value);
-                localStorage.setItem("gotnic-customer-address", e.target.value);
-              }}
+              onChange={(e) => setAddress(e.target.value)}
               placeholder="House no, street, landmark"
             />
             <div className="saved-note">Address is saved on this device as you type.</div>

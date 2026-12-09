@@ -50,10 +50,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .brand-name { font: 800 23px/1 "Manrope", sans-serif; letter-spacing: -1.2px; color: #252b25; }
 .brand-name > span { color: var(--green); }
 .brand-name small { display: block; margin-top: 5px; font: 700 8px/1 "DM Sans", sans-serif; letter-spacing: 1.15px; color: #899289; }
-.location-block { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.location-block { display: flex; min-width: 0; max-width: 390px; align-items: center; gap: 10px; margin-right: auto; }
+.location-block > span:nth-child(2) { min-width: 0; }
 .location-icon { color: var(--green); font-size: 25px; line-height: 1; }
-.location-block small { display: block; margin-bottom: 3px; color: #8a928b; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
-.location-block strong { display: block; color: #303831; font-size: 13px; font-weight: 700; }
+.location-block small { display: block; max-width: 260px; margin-bottom: 3px; overflow: hidden; color: #8a928b; font-size: 9px; font-weight: 800; letter-spacing: 1px; text-overflow: ellipsis; white-space: nowrap; }
+.location-block strong { display: block; max-width: 320px; overflow: hidden; color: #303831; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
 .location-chevron { margin-left: 1px; color: var(--green); }
 .cart-btn { position: relative; display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 1px solid #dfe9df; border-radius: 12px; background: #fff; color: #26342a; font-weight: 700; }
 .cart-icon { color: var(--green); font-size: 18px; }
@@ -282,7 +283,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   .footer-shop { margin-top: 38px; font-size: 10px; }
 }
 @media (max-width: 380px) {
-  .location-block { display: none; }
+  .header-top { gap: 6px; }
+  .location-block { gap: 4px; margin-left: auto; margin-right: 0; }
+  .location-icon { display: none; }
+  .location-block > span:nth-child(2), .location-block small { max-width: 75px; font-size: 6px; }
+  .location-block strong { max-width: 75px; font-size: 8px; }
+  .cart-btn { padding: 7px 8px; }
   .category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .category-card { min-height: 93px; }
   .hero-snack-card { width: 91px; }
