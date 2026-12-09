@@ -4,7 +4,8 @@ import {
   GROCERY_PRODUCTS as PRODUCTS,
 } from "./products.js";
 
-const WHATSAPP_NUMBER = "919531880095"; // India country code + number
+const WHATSAPP_NUMBER = "919180352210"; // India country code + number
+const CUSTOMER_PHONE_STORAGE_KEY = "gotnic-customer-phone";
 const FREE_DELIVERY_THRESHOLD = 300;
 const DELIVERY_FEE = 25;
 const SHOP_ADDRESS = "Local delivery available in your neighbourhood";
@@ -12,6 +13,7 @@ const SHOP_ADDRESS = "Local delivery available in your neighbourhood";
 export default function App() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
+  const isSearching = search.trim() !== "";
   const [cart, setCart] = useState({}); // id -> qty
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -20,7 +22,8 @@ export default function App() {
   const visibleProducts = useMemo(() => {
     const term = search.trim().toLowerCase();
     return PRODUCTS.filter((product) => {
-      const matchesCategory = activeCategory === "All" || product.category === activeCategory;
+      const matchesCategory =
+        term !== "" || activeCategory === "All" || product.category === activeCategory;
       const matchesSearch =
         !term ||
         product.name.toLowerCase().includes(term) ||
@@ -89,6 +92,8 @@ export default function App() {
       />
 
       <main className="storefront">
+        {!isSearching && (
+          <>
         <section className="hero">
           <div className="hero-copy">
             <span className="eyebrow">YOUR NEIGHBOURHOOD STORE, ONLINE</span>
@@ -151,6 +156,8 @@ export default function App() {
           </div>
           <div className="feature-art" aria-hidden="true"><span>🪷</span><span>🪔</span><span>🌼</span></div>
         </section>
+          </>
+        )}
 
         <section className="products-section" id="product-list">
           <div className="section-heading product-heading">
@@ -184,7 +191,7 @@ export default function App() {
           )}
         </section>
 
-        {!search && activeCategory === "All" && (
+        {!isSearching && activeCategory === "All" && (
           <section className="quick-picks">
             <div className="section-heading">
               <div><span className="eyebrow">FRESH PICKS & SACRED ESSENTIALS</span><h2>Something for every day</h2></div>
@@ -205,11 +212,13 @@ export default function App() {
         )}
       </main>
 
-      <div className="footer-shop">
-        <strong>GotNic</strong> brings everyday goodness to your doorstep.
-        <br />
-        📍 {SHOP_ADDRESS}
-      </div>
+      {!isSearching && (
+        <div className="footer-shop">
+          <strong>GotNic</strong> brings everyday goodness to your doorstep.
+          <br />
+          📍 {SHOP_ADDRESS}
+        </div>
+      )}
 
       {totalItems > 0 && !drawerOpen && (
         <div className="floating-bar">
@@ -428,9 +437,15 @@ function CheckoutDrawer({
   onClose,
   onOrderPlaced,
 }) {
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [address, setAddress] = useState("");
+  const [name, setName] = useState(
+    () => localStorage.getItem("gotnic-customer-name") || "",
+  );
+  const [phone, setPhone] = useState(
+    () => localStorage.getItem(CUSTOMER_PHONE_STORAGE_KEY) || "",
+  );
+  const [address, setAddress] = useState(
+    () => localStorage.getItem("gotnic-customer-address") || "",
+  );
   const [errors, setErrors] = useState({});
   const [placed, setPlaced] = useState(false);
 
@@ -524,7 +539,10 @@ function CheckoutDrawer({
             <input
               type="text"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => {
+                setName(e.target.value);
+                localStorage.setItem("gotnic-customer-name", e.target.value);
+              }}
               placeholder="e.g. Priya Sharma"
             />
             {errors.name && <div className="error-text">{errors.name}</div>}
@@ -535,7 +553,11 @@ function CheckoutDrawer({
             <input
               type="tel"
               value={phone}
-              onChange={(e) => setPhone(e.target.value.replace(/[^0-9]/g, ""))}
+              onChange={(e) => {
+                const nextPhone = e.target.value.replace(/[^0-9]/g, "");
+                setPhone(nextPhone);
+                localStorage.setItem(CUSTOMER_PHONE_STORAGE_KEY, nextPhone);
+              }}
               placeholder="10-digit mobile number"
               maxLength={10}
             />
@@ -546,7 +568,10 @@ function CheckoutDrawer({
             <label>Delivery Address</label>
             <textarea
               value={address}
-              onChange={(e) => setAddress(e.target.value)}
+              onChange={(e) => {
+                setAddress(e.target.value);
+                localStorage.setItem("gotnic-customer-address", e.target.value);
+              }}
               placeholder="House no, street, landmark"
             />
             {errors.address && <div className="error-text">{errors.address}</div>}

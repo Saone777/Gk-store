@@ -9,7 +9,9 @@
   --green: #237b54;
   --green-dark: #15583d;
   --green-soft: #e7f2e8;
-  --orange: #e8814d;
+  --yellow: #f3c642;
+  --red: #d94b43;
+  --orange: var(--red);
   --muted: #788078;
   --line: #e9eee8;
 }
@@ -19,7 +21,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 110px; }
 body { margin: 0; min-width: 320px; background: #fafbf8; }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #93c9a5; outline-offset: 3px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
 
 #root { min-height: 100vh; }
 
@@ -54,7 +56,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .search-shortcut { color: #a0a79f; font-size: 9px; font-weight: 800; letter-spacing: 1px; }
 
 .storefront { width: min(1200px, calc(100% - 48px)); margin: 0 auto; }
-.hero { position: relative; display: flex; min-height: 330px; margin-top: 26px; overflow: hidden; border-radius: 25px; background: #edf4e9; }
+.hero { position: relative; display: flex; min-height: 330px; margin-top: 26px; overflow: hidden; border-radius: 25px; background: #fff8df; }
 .hero-copy { position: relative; z-index: 1; width: 58%; padding: 48px 55px; }
 .eyebrow { color: var(--green); font-size: 9px; font-weight: 800; letter-spacing: 1.35px; }
 .hero h1 { margin: 14px 0 12px; color: #252d26; font: 800 clamp(34px, 4vw, 48px)/1.08 "Manrope", sans-serif; letter-spacing: -2px; }
@@ -71,7 +73,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .emoji-vegetable { top: 25px; left: 36px; transform: rotate(-9deg); }
 .emoji-fruit { right: 16px; top: 90px; transform: rotate(9deg); }
 .emoji-temple { bottom: 18px; left: 49px; transform: rotate(-8deg); }
-.hero-sparkle { position: absolute; color: #e2a443; }
+.hero-sparkle { position: absolute; color: var(--yellow); }
 .sparkle-one { top: 53px; right: 17%; font-size: 25px; }
 .sparkle-two { bottom: 45px; right: 25%; font-size: 17px; }
 .hero-delivery { position: absolute; right: 0; bottom: 28px; display: flex; align-items: center; gap: 9px; padding: 11px 14px; border-radius: 12px; background: white; box-shadow: 0 8px 20px rgba(39,70,43,.08); }
@@ -80,7 +82,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .hero-delivery strong { color: #303a31; font-size: 11px; }
 .hero-delivery small { margin-top: 3px; color: #8b948b; font-size: 9px; }
 .delivery-strip { display: flex; align-items: center; justify-content: center; gap: 15px; min-height: 48px; margin: 13px 0 38px; border: 1px solid #e9eee7; border-radius: 12px; background: #fff; color: #647064; font-size: 11px; font-weight: 600; }
-.delivery-strip > span { color: #e1a34b; }
+.delivery-strip > span { color: var(--red); }
 .delivery-strip i { width: 4px; height: 4px; border-radius: 50%; background: #b7c1b6; }
 
 .category-section, .products-section, .quick-picks { margin-top: 38px; }
@@ -93,22 +95,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .category-card:hover { transform: translateY(-3px); border-color: #cbdccc; box-shadow: 0 9px 20px rgba(35,75,47,.07); }
 .category-card.selected { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
 .category-icon { display: grid; width: 49px; height: 49px; place-items: center; border-radius: 14px; background: #f3f6eb; font-size: 28px; }
-.category-fruits .category-icon { background: #fff3e7; }
+.category-fruits .category-icon { background: #fff0ec; }
 .category-groceries .category-icon { background: #f6f1e7; }
 .category-daily-essentials .category-icon { background: #eef4fa; }
-.category-snacks-drinks .category-icon { background: #fff2ec; }
+.category-snacks-drinks .category-icon { background: #fff5d9; }
 .category-personal-care .category-icon { background: #f7eff8; }
 .category-home-care .category-icon { background: #eef5f2; }
 .category-temple-pooja .category-icon { background: #fff3e8; }
 .category-label { margin-top: 9px; color: #303831; font-size: 11px; font-weight: 700; line-height: 1.3; }
 .category-count { margin-top: 4px; color: #939b93; font-size: 9px; }
 
-.feature-banner { position: relative; display: flex; min-height: 226px; margin-top: 43px; overflow: hidden; border-radius: 20px; background: #f7eee2; }
+.feature-banner { position: relative; display: flex; min-height: 226px; margin-top: 43px; overflow: hidden; border-radius: 20px; background: #fff0ec; }
 .feature-copy { position: relative; z-index: 1; padding: 30px 39px; }
-.feature-copy .eyebrow { color: #a46a37; }
+.feature-copy .eyebrow { color: var(--red); }
 .feature-copy h2 { margin: 9px 0 6px; color: #533d2a; font: 800 27px/1.16 "Manrope", sans-serif; letter-spacing: -.8px; }
 .feature-copy p { max-width: 370px; margin: 0; color: #846e59; font-size: 11px; line-height: 1.6; }
-.feature-cta { margin-top: 14px; padding: 10px 13px; background: #a76d3b; font-size: 10px; }
+.feature-cta { margin-top: 14px; padding: 10px 13px; background: var(--red); font-size: 10px; }
 .feature-art { position: absolute; top: 0; right: 4%; display: flex; height: 100%; align-items: center; gap: 12px; }
 .feature-art span { display: grid; width: 105px; height: 105px; place-items: center; border: 1px solid rgba(167,109,59,.13); border-radius: 50%; background: rgba(255,255,255,.48); font-size: 48px; }
 .feature-art span:nth-child(2) { width: 142px; height: 142px; background: rgba(255,255,255,.66); font-size: 72px; }
