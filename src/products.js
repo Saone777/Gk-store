@@ -3,18 +3,18 @@
 // Product photos are linked directly below.
 
 export const GROCERY_CATEGORIES = [
+  "Biscuits, Snacks & Chocolates",
+  "Instant Food & Sauces",
+  "Tea, Coffee & Beverages",
+  "Fruits & Vegetables",
   "Rice, Atta & Grains",
   "Dal & Pulses",
   "Cooking Essentials",
   "Spices & Masala",
   "Dairy & Bakery",
-  "Biscuits, Snacks & Chocolates",
-  "Instant Food & Sauces",
-  "Tea, Coffee & Beverages",
   "Personal Care",
   "Household Cleaning",
   "Pooja & Household",
-  "Fruits & Vegetables",
 ];
 
 export const GROCERY_PRODUCTS = [

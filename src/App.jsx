@@ -9,6 +9,17 @@ const CUSTOMER_PHONE_STORAGE_KEY = "gotnic-customer-phone";
 const FREE_DELIVERY_THRESHOLD = 300;
 const DELIVERY_FEE = 25;
 const SHOP_ADDRESS = "Local delivery available in your neighbourhood";
+const SNACK_CATEGORY = "Biscuits, Snacks & Chocolates";
+const RELATED_CATEGORIES = {
+  [SNACK_CATEGORY]: ["Tea, Coffee & Beverages", "Instant Food & Sauces"],
+  "Tea, Coffee & Beverages": [SNACK_CATEGORY, "Dairy & Bakery"],
+  "Instant Food & Sauces": [SNACK_CATEGORY, "Tea, Coffee & Beverages"],
+  "Fruits & Vegetables": ["Cooking Essentials", "Dairy & Bakery"],
+  "Rice, Atta & Grains": ["Dal & Pulses", "Cooking Essentials"],
+  "Dal & Pulses": ["Rice, Atta & Grains", "Cooking Essentials"],
+  "Cooking Essentials": ["Spices & Masala", "Fruits & Vegetables"],
+  "Dairy & Bakery": ["Tea, Coffee & Beverages", SNACK_CATEGORY],
+};
 
 export default function App() {
   const [activeCategory, setActiveCategory] = useState("All");
@@ -29,14 +40,34 @@ export default function App() {
         product.name.toLowerCase().includes(term) ||
         product.category.toLowerCase().includes(term);
       return matchesCategory && matchesSearch;
+    }).sort((first, second) => {
+      if (term || activeCategory !== "All") return 0;
+      const firstIsSnack = first.category === SNACK_CATEGORY;
+      const secondIsSnack = second.category === SNACK_CATEGORY;
+      return Number(secondIsSnack) - Number(firstIsSnack);
     });
   }, [activeCategory, search]);
 
+  const recommendedProducts = useMemo(() => {
+    if (!isSearching || visibleProducts.length === 0) return [];
+
+    const matchedIds = new Set(visibleProducts.map((product) => product.id));
+    const categories = [...new Set(visibleProducts.map((product) => product.category))];
+    const recommendationCategories = categories.flatMap((category) => [
+      category,
+      ...(RELATED_CATEGORIES[category] || []),
+    ]);
+
+    const candidates = recommendationCategories
+      .flatMap((category) => PRODUCTS.filter(
+        (product) => product.category === category && !matchedIds.has(product.id),
+      ));
+
+    return [...new Map(candidates.map((product) => [product.id, product])).values()].slice(0, 4);
+  }, [isSearching, visibleProducts]);
+
   const featuredProducts = useMemo(
-    () => [
-      ...PRODUCTS.filter((product) => product.category === "Fruits & Vegetables").slice(0, 3),
-      ...PRODUCTS.filter((product) => product.category === "Pooja & Household").slice(0, 3),
-    ],
+    () => PRODUCTS.filter((product) => product.category === SNACK_CATEGORY).slice(0, 4),
     []
   );
 
@@ -94,75 +125,100 @@ export default function App() {
       <main className="storefront">
         {!isSearching && (
           <>
-        <section className="hero">
-          <div className="hero-copy">
-            <span className="eyebrow">YOUR NEIGHBOURHOOD STORE, ONLINE</span>
-            <h1>Good things.<br /><span>Right to your door.</span></h1>
-            <p>Everyday groceries, fresh picks and pooja essentials — all in one happy place.</p>
-            <button className="hero-cta" onClick={() => document.getElementById("shop-by-category")?.scrollIntoView({ behavior: "smooth" })}>
-              Explore the store <span aria-hidden="true">→</span>
-            </button>
-          </div>
-          <div className="hero-art" aria-hidden="true">
-            <span className="hero-sparkle sparkle-one">✦</span>
-            <span className="hero-sparkle sparkle-two">✦</span>
-            <div className="hero-orbit">
-              <span className="hero-emoji emoji-vegetable">🥬</span>
-              <span className="hero-emoji emoji-fruit">🍊</span>
-              <span className="hero-emoji emoji-temple">🪔</span>
-              <span className="hero-basket">🧺</span>
+            <section className="hero">
+              <div className="hero-copy">
+                <span className="eyebrow">YOUR NEIGHBOURHOOD SNACK STOP</span>
+                <h1>Snack time.<br /><span>Sorted.</span></h1>
+                <p>Crunchy chips, favourite biscuits and little treats — delivered right to your door.</p>
+                <button className="hero-cta" onClick={() => document.getElementById("snack-favourites")?.scrollIntoView({ behavior: "smooth" })}>
+                  Find your favourites <span aria-hidden="true">→</span>
+                </button>
+              </div>
+              <div className="hero-art snack-hero-art">
+                <div className="snack-hero-glow" aria-hidden="true" />
+                {featuredProducts.slice(0, 3).map((product, index) => (
+                  <div className={`hero-snack-card hero-snack-card-${index + 1}`} key={product.id}>
+                    <img src={product.img} alt={product.name} />
+                    <span>{product.name}</span>
+                  </div>
+                ))}
+                <div className="hero-delivery"><span>⚡</span><div><strong>Quick & easy</strong><small>Good snacks, close by</small></div></div>
+              </div>
+            </section>
+
+            <div className="delivery-strip">
+              <span>✦</span> Your snack break, delivered <i /> Free delivery over ₹{FREE_DELIVERY_THRESHOLD} <i /> Easy WhatsApp ordering
             </div>
-            <div className="hero-delivery"><span>⚡</span><div><strong>Quick & easy</strong><small>Shopping starts here</small></div></div>
-          </div>
-        </section>
 
-        <div className="delivery-strip">
-          <span>✦</span> Fresh finds for every day <i /> Free delivery over ₹{FREE_DELIVERY_THRESHOLD} <i /> Easy WhatsApp ordering
-        </div>
-
-        <section className="category-section" id="shop-by-category">
-          <div className="section-heading">
-            <div><span className="eyebrow">A LITTLE BIT OF EVERYTHING</span><h2>Shop by category</h2></div>
-            <button className="text-link" onClick={() => setActiveCategory("All")}>View everything <span aria-hidden="true">→</span></button>
-          </div>
-          <div className="category-grid">
-            {CATEGORIES.map((category) => (
-              <button
-                key={category}
-                className={`category-card category-${categoryClass(category)} ${activeCategory === category ? "selected" : ""}`}
-                onClick={() => {
-                  setActiveCategory(category);
+            <section className="quick-picks" id="snack-favourites">
+              <div className="section-heading">
+                <div><span className="eyebrow">A LITTLE JOY IN EVERY BITE</span><h2>Snack-time favourites</h2></div>
+                <button className="text-link" onClick={() => {
+                  setActiveCategory(SNACK_CATEGORY);
                   document.getElementById("product-list")?.scrollIntoView({ behavior: "smooth" });
-                }}
-              >
-                <span className="category-icon" aria-hidden="true">{CATEGORY_ICONS[category]}</span>
-                <span className="category-label">{category}</span>
-                <span className="category-count">{PRODUCTS.filter((product) => product.category === category).length} picks</span>
-              </button>
-            ))}
-          </div>
-        </section>
+                }}>Shop all snacks <span aria-hidden="true">→</span></button>
+              </div>
+              <div className="product-grid">
+                {featuredProducts.map((product) => (
+                  <ProductCard
+                    key={`featured-${product.id}`}
+                    product={product}
+                    qty={cart[product.id] || 0}
+                    onAdd={() => addToCart(product)}
+                    onInc={() => updateQty(product.id, 1)}
+                    onDec={() => updateQty(product.id, -1)}
+                  />
+                ))}
+              </div>
+            </section>
 
-        <section className="feature-banner">
-          <div className="feature-copy">
-            <span className="eyebrow">A LITTLE MORE PEACE IN EVERY PRAYER</span>
-            <h2>Make your pooja<br />feel special.</h2>
-            <p>Find the everyday essentials for your home altar in one place.</p>
-            <button className="feature-cta" onClick={() => {
-              setActiveCategory("Pooja & Household");
-              setSearch("");
-              document.getElementById("product-list")?.scrollIntoView({ behavior: "smooth" });
-            }}>Shop pooja essentials <span aria-hidden="true">→</span></button>
-          </div>
-          <div className="feature-art" aria-hidden="true"><span>🪷</span><span>🪔</span><span>🌼</span></div>
-        </section>
+            <section className="category-section" id="shop-by-category">
+              <div className="section-heading">
+                <div><span className="eyebrow">SNACKS FIRST, GOODNESS ALWAYS</span><h2>Shop by category</h2></div>
+                <button className="text-link" onClick={() => setActiveCategory("All")}>View everything <span aria-hidden="true">→</span></button>
+              </div>
+              <div className="category-grid">
+                {CATEGORIES.map((category) => (
+                  <button
+                    key={category}
+                    className={`category-card category-${categoryClass(category)} ${activeCategory === category ? "selected" : ""}`}
+                    onClick={() => {
+                      setActiveCategory(category);
+                      document.getElementById("product-list")?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                  >
+                    <span className="category-icon" aria-hidden="true">{CATEGORY_ICONS[category]}</span>
+                    <span className="category-label">{category}</span>
+                    <span className="category-count">{PRODUCTS.filter((product) => product.category === category).length} picks</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            <section className="feature-banner">
+              <div className="feature-copy">
+                <span className="eyebrow">GOOD TIMES, GOOD SNACKS</span>
+                <h2>A little treat<br />goes a long way.</h2>
+                <p>Stock up on biscuits, crunchy chips and teatime favourites from your local store.</p>
+                <button className="feature-cta" onClick={() => {
+                  setActiveCategory(SNACK_CATEGORY);
+                  setSearch("");
+                  document.getElementById("product-list")?.scrollIntoView({ behavior: "smooth" });
+                }}>Browse snack favourites <span aria-hidden="true">→</span></button>
+              </div>
+              <div className="feature-art" aria-hidden="true">
+                {featuredProducts.slice(1, 4).map((product) => (
+                  <span key={product.id}><img src={product.img} alt="" /></span>
+                ))}
+              </div>
+            </section>
           </>
         )}
 
         <section className="products-section" id="product-list">
           <div className="section-heading product-heading">
             <div>
-              <span className="eyebrow">{search ? "SEARCH RESULTS" : activeCategory === "All" ? "PICKED FOR YOUR HOME" : "FRESH FROM THE SHELVES"}</span>
+              <span className="eyebrow">{search ? "SEARCH RESULTS" : activeCategory === "All" ? "SNACKS UP FRONT" : "FRESH FROM THE SHELVES"}</span>
               <h2>{search ? `Results for “${search}”` : activeCategory === "All" ? "Popular right now" : activeCategory}</h2>
             </div>
             <label className="select-wrap">
@@ -191,15 +247,18 @@ export default function App() {
           )}
         </section>
 
-        {!isSearching && activeCategory === "All" && (
-          <section className="quick-picks">
+        {isSearching && recommendedProducts.length > 0 && (
+          <section className="recommendations-section" aria-label="Recommended products">
             <div className="section-heading">
-              <div><span className="eyebrow">FRESH PICKS & SACRED ESSENTIALS</span><h2>Something for every day</h2></div>
+              <div>
+                <span className="eyebrow">BASED ON YOUR SEARCH</span>
+                <h2>You might also like</h2>
+              </div>
             </div>
             <div className="product-grid">
-              {featuredProducts.map((product) => (
+              {recommendedProducts.map((product) => (
                 <ProductCard
-                  key={`featured-${product.id}`}
+                  key={`recommended-${product.id}`}
                   product={product}
                   qty={cart[product.id] || 0}
                   onAdd={() => addToCart(product)}
@@ -210,6 +269,7 @@ export default function App() {
             </div>
           </section>
         )}
+
       </main>
 
       {!isSearching && (
@@ -306,7 +366,7 @@ function Header({ totalItems, onCartClick, search, onSearchChange }) {
             type="search"
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Search for groceries, fruits, pooja essentials..."
+            placeholder="Search snacks, biscuits, chips and more..."
             aria-label="Search products"
           />
           <span className="search-shortcut">SEARCH</span>
@@ -574,6 +634,7 @@ function CheckoutDrawer({
               }}
               placeholder="House no, street, landmark"
             />
+            <div className="saved-note">Address is saved on this device as you type.</div>
             {errors.address && <div className="error-text">{errors.address}</div>}
           </div>
 
